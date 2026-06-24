@@ -1,0 +1,1154 @@
+```html
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Y Tế Xanh - Giảm Thiểu Rác Thải Thời Trang Điều Dưỡng</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        green: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        },
+                        teal: {
+                            50: '#f0fdfa',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            900: '#134e4a',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Quicksand', 'sans-serif'],
+                        body: ['Roboto', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+        }
+        .blob-bg {
+            position: absolute;
+            top: -10%;
+            right: -10%;
+            width: 500px;
+            height: 500px;
+            background: linear-gradient(to right, #dcfce7, #ccfbf1);
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+            animation: pulse 6s infinite alternate;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.7; }
+            100% { transform: scale(1.1); opacity: 1; }
+        }
+        
+        /* Game Styles */
+        .game-item {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .game-item.selected {
+            transform: scale(1.1);
+            box-shadow: 0 0 0 4px #14b8a6;
+            border-radius: 0.5rem;
+        }
+        .game-item:hover:not(.selected) {
+            transform: translateY(-5px);
+        }
+        .bin {
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .bin:hover {
+            transform: scale(1.05);
+            filter: brightness(1.1);
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+        }
+    </style>
+</head>
+<body class="font-body text-gray-800 bg-teal-50 overflow-x-hidden relative">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass-effect border-b border-gray-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20">
+                <div class="flex items-center">
+                    <i class="fa-solid fa-leaf text-teal-600 text-3xl mr-2"></i>
+                    <span class="font-sans font-bold text-2xl text-teal-900 tracking-tight">Eco<span class="text-green-600">Nursing</span></span>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#tong-quan" class="font-sans font-semibold text-gray-600 hover:text-teal-600 transition">Tổng Quan</a>
+                    <a href="#thuc-trang" class="font-sans font-semibold text-gray-600 hover:text-teal-600 transition">Thực Trạng</a>
+                    <a href="#giai-phap" class="font-sans font-semibold text-gray-600 hover:text-teal-600 transition">Giải Pháp</a>
+                    <a href="#quyen-gop" class="font-sans font-semibold text-gray-600 hover:text-teal-600 transition">Quyên Góp</a>
+                    <a href="#tro-choi" class="font-sans font-semibold bg-teal-600 text-white px-5 py-2 rounded-full hover:bg-teal-700 transition shadow-lg shadow-teal-500/30">Chơi Game</a>
+                </div>
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-gray-600 hover:text-teal-600 focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100 pb-4 shadow-lg">
+            <a href="#tong-quan" class="block px-6 py-3 font-sans font-medium text-gray-700 hover:bg-teal-50 hover:text-teal-600">Tổng Quan</a>
+            <a href="#thuc-trang" class="block px-6 py-3 font-sans font-medium text-gray-700 hover:bg-teal-50 hover:text-teal-600">Thực Trạng & Hậu Quả</a>
+            <a href="#giai-phap" class="block px-6 py-3 font-sans font-medium text-gray-700 hover:bg-teal-50 hover:text-teal-600">Giải Pháp</a>
+            <a href="#quyen-gop" class="block px-6 py-3 font-sans font-medium text-gray-700 hover:bg-teal-50 hover:text-teal-600">Quyên Góp</a>
+            <a href="#tro-choi" class="block px-6 py-3 font-sans font-medium text-teal-600 font-bold hover:bg-teal-50">Trò Chơi</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="tong-quan" class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
+        <div class="blob-bg"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <div class="inline-block px-4 py-2 bg-green-100 text-green-700 font-sans font-semibold rounded-full mb-6 border border-green-200">
+                        <i class="fa-solid fa-recycle mr-2"></i> Dự án Tái chế Y tế
+                    </div>
+                    <h1 class="text-4xl md:text-5xl lg:text-6xl font-sans font-bold text-teal-900 leading-tight mb-6">
+                        Giảm thiểu <span class="text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-green-500">Rác thải Thời trang</span> trong ngành Điều dưỡng
+                    </h1>
+                    <p class="text-lg text-gray-600 mb-8 leading-relaxed">
+                        Hàng ngàn bộ đồng phục, khẩu trang vải và áo choàng y tế bị loại bỏ mỗi năm. Hãy cùng nhau tái chế và xây dựng một <strong>môi trường y tế xanh, sạch và bền vững</strong>.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="#quyen-gop" class="text-center bg-teal-600 text-white px-8 py-4 rounded-full font-sans font-bold text-lg hover:bg-teal-700 transition shadow-xl shadow-teal-500/30 transform hover:-translate-y-1">
+                            Quyên góp ngay
+                        </a>
+                        <a href="#thuc-trang" class="text-center bg-white text-teal-700 border-2 border-teal-100 px-8 py-4 rounded-full font-sans font-bold text-lg hover:bg-teal-50 transition">
+                            Tìm hiểu thêm
+                        </a>
+                    </div>
+                </div>
+                <div class="relative">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-teal-400 to-green-300 rounded-3xl transform rotate-3 opacity-20"></div>
+                    <!-- Using FontAwesome as placeholder for image to keep it self-contained without external image links -->
+                    <div class="relative bg-white rounded-3xl shadow-2xl p-8 flex items-center justify-center aspect-square md:aspect-video lg:aspect-square border border-gray-100">
+                        <div class="text-center">
+                            <i class="fa-solid fa-user-nurse text-9xl text-teal-200 mb-6"></i>
+                            <div class="flex justify-center space-x-4 text-4xl text-green-400">
+                                <i class="fa-solid fa-shirt"></i>
+                                <i class="fa-solid fa-arrow-right text-gray-300"></i>
+                                <i class="fa-solid fa-recycle"></i>
+                                <i class="fa-solid fa-arrow-right text-gray-300"></i>
+                                <i class="fa-solid fa-leaf"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Thống kê nổi bật (Section V - Website Functions) -->
+    <section class="py-12 bg-teal-600 relative z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center text-white">
+                <div>
+                    <div class="text-4xl font-sans font-bold mb-2 counter" data-target="1500">0</div>
+                    <div class="text-teal-100">Đồng phục được thu gom</div>
+                </div>
+                <div>
+                    <div class="text-4xl font-sans font-bold mb-2 counter" data-target="850">0</div>
+                    <div class="text-teal-100">Sinh viên tham gia</div>
+                </div>
+                <div>
+                    <div class="text-4xl font-sans font-bold mb-2"><span class="counter" data-target="3">0</span> Tấn</div>
+                    <div class="text-teal-100">Rác thải giảm thiểu</div>
+                </div>
+                <div>
+                    <div class="text-4xl font-sans font-bold mb-2 counter" data-target="12">0</div>
+                    <div class="text-teal-100">Điểm thu gom</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Thực trạng & Hậu quả -->
+    <section id="thuc-trang" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-sm font-bold text-teal-600 tracking-widest uppercase mb-2">Vấn Đề Đang Gặp Phải</h2>
+                <h3 class="text-3xl md:text-4xl font-sans font-bold text-gray-900">Thực Trạng Rác Thải Thời Trang Y Tế</h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Rác thải card 1 -->
+                <div class="bg-teal-50 rounded-2xl p-8 border border-teal-100 hover:shadow-lg transition">
+                    <div class="w-14 h-14 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center text-2xl mb-6">
+                        <i class="fa-solid fa-shirt"></i>
+                    </div>
+                    <h4 class="text-xl font-sans font-bold text-gray-900 mb-3">Đồng phục & Áo Blouse</h4>
+                    <p class="text-gray-600">Thay đổi thường xuyên theo quy định trường/viện hoặc khi cũ rách, dẫn đến lượng lớn áo quần bị vứt bỏ không thương tiếc.</p>
+                </div>
+                <!-- Rác thải card 2 -->
+                <div class="bg-teal-50 rounded-2xl p-8 border border-teal-100 hover:shadow-lg transition">
+                    <div class="w-14 h-14 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center text-2xl mb-6">
+                        <i class="fa-solid fa-mask"></i>
+                    </div>
+                    <h4 class="text-xl font-sans font-bold text-gray-900 mb-3">Khẩu trang vải & Mũ y tế</h4>
+                    <p class="text-gray-600">Đồ dùng vải cá nhân không được phân loại tái chế đúng cách mà thường bị ném chung với rác thải sinh hoạt.</p>
+                </div>
+                <!-- Nguyên nhân -->
+                <div class="bg-teal-50 rounded-2xl p-8 border border-teal-100 hover:shadow-lg transition">
+                    <div class="w-14 h-14 bg-red-100 text-red-500 rounded-full flex items-center justify-center text-2xl mb-6">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <h4 class="text-xl font-sans font-bold text-gray-900 mb-3">Nguyên nhân chính</h4>
+                    <ul class="text-gray-600 space-y-2">
+                        <li><i class="fa-solid fa-xmark text-red-400 mr-2"></i> Chưa có chương trình tái chế.</li>
+                        <li><i class="fa-solid fa-xmark text-red-400 mr-2"></i> Ý thức tiết kiệm chưa cao.</li>
+                        <li><i class="fa-solid fa-xmark text-red-400 mr-2"></i> Xu hướng đổi mẫu mã đồng phục.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Hậu quả -->
+            <div class="mt-20 bg-gray-900 rounded-3xl p-8 md:p-12 text-white relative overflow-hidden">
+                <div class="absolute top-0 right-0 opacity-10">
+                    <i class="fa-solid fa-earth-americas text-[300px]"></i>
+                </div>
+                <div class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h3 class="text-3xl font-sans font-bold mb-6 text-red-400">Hậu Quả Khôn Lường</h3>
+                        <p class="text-gray-300 mb-6 text-lg">Nếu không hành động kịp thời, lượng rác thải dệt may từ ngành y tế sẽ để lại những hậu quả nghiêm trọng:</p>
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <i class="fa-solid fa-droplet text-blue-400 mt-1 mr-4"></i>
+                                <span><strong>Ô nhiễm đất và nước:</strong> Các hóa chất nhuộm và sợi vi nhựa phân hủy vào môi trường.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa-solid fa-money-bill-wave text-green-400 mt-1 mr-4"></i>
+                                <span><strong>Tốn chi phí:</strong> Gánh nặng chi phí xử lý rác thải y tế và rác thải rắn khổng lồ.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa-solid fa-industry text-gray-400 mt-1 mr-4"></i>
+                                <span><strong>Lãng phí tài nguyên:</strong> Nước và năng lượng sản xuất vải bị lãng phí vô ích.</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="hidden md:block">
+                        <!-- Placeholder for impact image -->
+                        <div class="bg-gray-800 rounded-2xl p-6 border border-gray-700 h-full flex flex-col justify-center items-center">
+                             <div class="text-center">
+                                <i class="fa-solid fa-trash-can-arrow-up text-6xl text-red-400 mb-4"></i>
+                                <h4 class="text-xl font-bold">1 Tấn vải y tế thải ra</h4>
+                                <p class="text-sm text-gray-400 mt-2">= Tiêu tốn hàng ngàn lít nước sạch</p>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Giải Pháp -->
+    <section id="giai-phap" class="py-20 bg-teal-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-sm font-bold text-teal-600 tracking-widest uppercase mb-2">Hành Động Của Chúng Ta</h2>
+                <h3 class="text-3xl md:text-4xl font-sans font-bold text-gray-900">Giải Pháp Hướng Tới Y Tế Xanh</h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white p-8 rounded-2xl shadow-sm hover:shadow-md transition text-center border-b-4 border-green-500">
+                    <div class="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-2xl mx-auto mb-6">
+                        <i class="fa-solid fa-box-open"></i>
+                    </div>
+                    <h4 class="text-lg font-sans font-bold mb-3">Thu gom tái chế</h4>
+                    <p class="text-gray-600 text-sm">Thiết lập điểm thu gom đồng phục cũ tại các trường đại học và bệnh viện.</p>
+                </div>
+                
+                <div class="bg-white p-8 rounded-2xl shadow-sm hover:shadow-md transition text-center border-b-4 border-teal-500">
+                    <div class="w-16 h-16 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center text-2xl mx-auto mb-6">
+                        <i class="fa-solid fa-right-left"></i>
+                    </div>
+                    <h4 class="text-lg font-sans font-bold mb-3">Đổi cũ lấy mới</h4>
+                    <p class="text-gray-600 text-sm">Chương trình khuyến mãi đổi đồng phục cũ lấy áo mới với giá ưu đãi.</p>
+                </div>
+
+                <div class="bg-white p-8 rounded-2xl shadow-sm hover:shadow-md transition text-center border-b-4 border-blue-500">
+                    <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-2xl mx-auto mb-6">
+                        <i class="fa-solid fa-bullhorn"></i>
+                    </div>
+                    <h4 class="text-lg font-sans font-bold mb-3">Tuyên truyền</h4>
+                    <p class="text-gray-600 text-sm">Giáo dục sinh viên điều dưỡng về thời trang bền vững và cách bảo quản.</p>
+                </div>
+
+                <div class="bg-white p-8 rounded-2xl shadow-sm hover:shadow-md transition text-center border-b-4 border-emerald-500">
+                    <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-2xl mx-auto mb-6">
+                        <i class="fa-solid fa-seedling"></i>
+                    </div>
+                    <h4 class="text-lg font-sans font-bold mb-3">Vật liệu sinh thái</h4>
+                    <p class="text-gray-600 text-sm">Nghiên cứu thiết kế đồng phục từ sợi tái chế, thân thiện với môi trường.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quyên góp & Bản đồ -->
+    <section id="quyen-gop" class="py-20 bg-white border-t border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
+                <!-- Form -->
+                <div>
+                    <h3 class="text-3xl font-sans font-bold text-gray-900 mb-6">Tham Gia Quyên Góp Đồng Phục Cũ</h3>
+                    <p class="text-gray-600 mb-8">Hãy điền thông tin bên dưới để chúng tôi có thể liên hệ và hướng dẫn bạn cách quyên góp những bộ đồng phục y tế đã qua sử dụng một cách nhanh chóng nhất.</p>
+                    
+                    <form id="donation-form" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Họ và tên</label>
+                                <input type="text" required class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition" placeholder="Nhập tên của bạn">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Số điện thoại</label>
+                                <input type="tel" required class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition" placeholder="0901234567">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Đơn vị / Trường học / Bệnh viện</label>
+                            <input type="text" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition" placeholder="VD: ĐH Y Dược...">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Loại vật dụng quyên góp</label>
+                            <select class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition">
+                                <option>Đồng phục điều dưỡng</option>
+                                <option>Áo Blouse</option>
+                                <option>Khẩu trang vải / Mũ y tế</option>
+                                <option>Nhiều loại tổng hợp</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="w-full bg-teal-600 text-white font-sans font-bold py-4 rounded-lg hover:bg-teal-700 transition shadow-lg shadow-teal-500/30">
+                            Gửi Đăng Ký
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Bản đồ -->
+                <div class="flex flex-col h-full">
+                    <h3 class="text-3xl font-sans font-bold text-gray-900 mb-6">Bản Đồ Điểm Thu Gom</h3>
+                    <p class="text-gray-600 mb-8">Tìm điểm thu gom gần bạn nhất (Minh họa).</p>
+                    <div class="flex-grow bg-gray-100 rounded-2xl overflow-hidden border border-gray-200 relative min-h-[300px]">
+                        <!-- Giả lập giao diện bản đồ -->
+                        <div class="absolute inset-0 flex items-center justify-center bg-teal-50 opacity-80" style="background-image: radial-gradient(#0d9488 1px, transparent 1px); background-size: 20px 20px;">
+                            <div class="text-center">
+                                <i class="fa-solid fa-map-location-dot text-6xl text-teal-400 mb-4"></i>
+                                <p class="text-gray-600 font-medium px-4"></p>
+                            </div>
+                        </div>
+                        <!-- Điểm marker giả lập -->
+                        <div class="absolute top-1/4 left-1/4 text-red-500 text-2xl animate-bounce"><i class="fa-solid fa-location-dot"></i></div>
+                        <div class="absolute top-1/2 left-2/3 text-red-500 text-2xl animate-bounce" style="animation-delay: 0.5s"><i class="fa-solid fa-location-dot"></i></div>
+                        <div class="absolute bottom-1/3 left-1/2 text-red-500 text-2xl animate-bounce" style="animation-delay: 0.2s"><i class="fa-solid fa-location-dot"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trò Chơi (Mini-game) -->
+    <section id="tro-choi" class="py-20 bg-teal-900 text-white relative overflow-hidden">
+        <!-- Background decoration -->
+        <div class="absolute inset-0 opacity-5">
+            <div class="w-full h-full" style="background-image: url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'1\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
+        </div>
+
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+            <h2 class="text-sm font-bold text-teal-300 tracking-widest uppercase mb-2">Trò Chơi Tương Tác</h2>
+            <h3 class="text-3xl md:text-5xl font-sans font-bold mb-4">Phân Loại Rác Thải Y Tế</h3>
+            <p class="text-teal-100 mb-8 max-w-2xl mx-auto">Kiểm tra kiến thức của bạn! Nhấp chọn một món đồ, sau đó nhấp vào thùng rác phù hợp. Phân loại đúng để ghi điểm.</p>
+            
+            <div class="flex justify-between items-center mb-6 bg-teal-800 rounded-full px-6 py-3 border border-teal-700">
+                <div class="text-xl font-bold font-sans">Điểm: <span id="game-score" class="text-green-400">0</span></div>
+                <button id="reset-game" class="text-sm bg-teal-700 hover:bg-teal-600 px-4 py-2 rounded-full transition"><i class="fa-solid fa-rotate-right mr-1"></i> Chơi lại</button>
+            </div>
+
+            <!-- Game Area -->
+            <div class="bg-white/10 rounded-3xl p-6 md:p-10 border border-white/20 backdrop-blur-sm">
+                <!-- Items to sort -->
+                <div id="items-container" class="flex flex-wrap justify-center gap-4 mb-16 min-h-[100px]">
+                    <!-- Items generated by JS -->
+                </div>
+
+                <!-- Game Feedback Message -->
+                <div id="game-message" class="h-8 mb-6 font-bold text-lg"></div>
+
+                <!-- Bins -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Thùng Tái Chế -->
+                    <div class="bin bg-green-500 rounded-2xl p-6 text-center shadow-lg border-b-8 border-green-700" data-type="recycle">
+                        <div class="bg-white/20 w-20 h-20 mx-auto rounded-full flex items-center justify-center mb-4">
+                            <i class="fa-solid fa-recycle text-4xl text-white"></i>
+                        </div>
+                        <h4 class="font-sans font-bold text-xl uppercase tracking-wider">Tái Chế</h4>
+                        <p class="text-green-100 text-sm mt-2">Vải, nhựa sạch...</p>
+                    </div>
+
+                    <!-- Thùng Rác Y Tế -->
+                    <div class="bin bg-yellow-500 rounded-2xl p-6 text-center shadow-lg border-b-8 border-yellow-700" data-type="medical">
+                        <div class="bg-white/20 w-20 h-20 mx-auto rounded-full flex items-center justify-center mb-4">
+                            <i class="fa-solid fa-biohazard text-4xl text-white"></i>
+                        </div>
+                        <h4 class="font-sans font-bold text-xl uppercase tracking-wider text-yellow-900">Rác Y Tế</h4>
+                        <p class="text-yellow-900/80 text-sm mt-2">Găng tay, đồ dính máu...</p>
+                    </div>
+
+                    <!-- Thùng Sinh Hoạt -->
+                    <div class="bin bg-gray-600 rounded-2xl p-6 text-center shadow-lg border-b-8 border-gray-800" data-type="general">
+                        <div class="bg-white/20 w-20 h-20 mx-auto rounded-full flex items-center justify-center mb-4">
+                            <i class="fa-solid fa-trash text-4xl text-white"></i>
+                        </div>
+                        <h4 class="font-sans font-bold text-xl uppercase tracking-wider">Sinh Hoạt</h4>
+                        <p class="text-gray-300 text-sm mt-2">Vỏ hộp, nilon...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer / Kết luận -->
+    <footer class="bg-teal-950 text-teal-200 py-12 border-t border-teal-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center mb-4">
+                        <i class="fa-solid fa-leaf text-green-500 text-2xl mr-2"></i>
+                        <span class="font-sans font-bold text-2xl text-white tracking-tight">Eco<span class="text-green-500">Nursing</span></span>
+                    </div>
+                    <p class="text-sm leading-relaxed">Rác thải thời trang trong ngành điều dưỡng là vấn đề cần được quan tâm. Mỗi sinh viên và nhân viên y tế có thể góp phần giảm ô nhiễm bằng việc tái sử dụng và tái chế đồng phục. Hãy chung tay xây dựng môi trường y tế xanh, sạch và bền vững.</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4 font-sans uppercase">Liên kết nhanh</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#tong-quan" class="hover:text-white transition">Tổng Quan Dự Án</a></li>
+                        <li><a href="#thuc-trang" class="hover:text-white transition">Thực Trạng</a></li>
+                        <li><a href="#giai-phap" class="hover:text-white transition">Giải Pháp</a></li>
+                        <li><a href="#quyen-gop" class="hover:text-white transition">Điểm Thu Gom</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4 font-sans uppercase">Chia sẻ mẹo</h4>
+                    <p class="text-sm mb-4">Bạn có mẹo tái sử dụng áo blouse hay đồng phục cũ? Hãy gửi cho chúng tôi.</p>
+                    <div class="flex">
+                        <input type="email" placeholder="Email của bạn..." class="px-4 py-2 rounded-l-lg w-full text-gray-900 outline-none">
+                        <button class="bg-green-600 text-white px-4 py-2 rounded-r-lg hover:bg-green-500 transition"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-teal-900 pt-8 text-center text-sm">
+                <p>&copy; 2026 Dự án Giảm thiểu Rác thải Thời trang Điều dưỡng. Vì một môi trường Y tế Xanh.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="modal flex items-center justify-center">
+        <div class="bg-white rounded-2xl p-8 max-w-sm w-full mx-4 text-center shadow-2xl transform transition-all">
+            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 text-green-500 text-3xl">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <h3 class="text-2xl font-sans font-bold text-gray-900 mb-2">Đăng Ký Thành Công!</h3>
+            <p class="text-gray-600 mb-6">Cảm ơn bạn đã chung tay bảo vệ môi trường. Chúng tôi sẽ sớm liên hệ với bạn.</p>
+            <button id="close-modal" class="w-full bg-teal-600 text-white font-bold py-3 rounded-lg hover:bg-teal-700 transition">Đóng</button>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // --- Mobile Menu Toggle ---
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+        });
+
+        // --- Number Counter Animation ---
+        const counters = document.querySelectorAll('.counter');
+        const speed = 200; // The lower the slower
+
+        const startCounters = () => {
+            counters.forEach(counter => {
+                const updateCount = () => {
+                    const target = +counter.getAttribute('data-target');
+                    const count = +counter.innerText;
+                    const inc = target / speed;
+
+                    if (count < target) {
+                        counter.innerText = Math.ceil(count + inc);
+                        setTimeout(updateCount, 15);
+                    } else {
+                        counter.innerText = target;
+                    }
+                };
+                updateCount();
+            });
+        }
+
+        // Trigger counter when scrolling to it
+        let started = false;
+        window.addEventListener('scroll', () => {
+            const statsSection = document.querySelector('.bg-teal-600');
+            if(statsSection) {
+                const position = statsSection.getBoundingClientRect().top;
+                const screenPosition = window.innerHeight;
+                if(position < screenPosition && !started) {
+                    startCounters();
+                    started = true;
+                }
+            }
+        });
+
+        // --- Form Submission & Modal ---
+        const form = document.getElementById('donation-form');
+        const modal = document.getElementById('success-modal');
+        const closeModal = document.getElementById('close-modal');
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            modal.style.display = 'flex';
+            form.reset();
+        });
+
+        closeModal.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+
+        // --- Game Logic ---
+        const itemsData = [
+            { id: 1, name: 'Đồng phục cũ', type: 'recycle', icon: 'fa-shirt', color: 'text-teal-600' },
+            { id: 2, name: 'Khẩu trang vải', type: 'recycle', icon: 'fa-mask', color: 'text-blue-500' },
+            { id: 3, name: 'Găng tay cao su', type: 'medical', icon: 'fa-hand-dots', color: 'text-yellow-600' },
+            { id: 4, name: 'Chai nhựa', type: 'recycle', icon: 'fa-bottle-water', color: 'text-blue-400' },
+            { id: 5, name: 'Bông băng dính máu', type: 'medical', icon: 'fa-band-aid', color: 'text-red-500' },
+            { id: 6, name: 'Hộp cơm nhựa', type: 'general', icon: 'fa-box', color: 'text-gray-600' }
+        ];
+
+        let gameItems = [];
+        let score = 0;
+        let selectedElement = null;
+
+        const container = document.getElementById('items-container');
+        const scoreEl = document.getElementById('game-score');
+        const msgEl = document.getElementById('game-message');
+        const bins = document.querySelectorAll('.bin');
+        const resetBtn = document.getElementById('reset-game');
+
+        function initGame() {
+            container.innerHTML = '';
+            score = 0;
+            scoreEl.innerText = score;
+            msgEl.innerText = '';
+            msgEl.className = 'h-8 mb-6 font-bold text-lg';
+            selectedElement = null;
+
+            // Clone and shuffle items
+            gameItems = [...itemsData].sort(() => Math.random() - 0.5);
+
+            gameItems.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'game-item bg-white text-gray-800 p-3 rounded-lg shadow flex flex-col items-center justify-center w-28 h-28 border-2 border-transparent select-none';
+                el.dataset.id = item.id;
+                el.dataset.type = item.type;
+                el.innerHTML = `
+                    <i class="fa-solid ${item.icon} text-3xl ${item.color} mb-2"></i>
+                    <span class="text-xs font-bold text-center leading-tight">${item.name}</span>
+                `;
+                
+                // Click to select logic (Mobile & Desktop friendly)
+                el.addEventListener('click', () => {
+                    // Deselect previous
+                    if (selectedElement) {
+                        selectedElement.classList.remove('selected');
+                    }
+                    selectedElement = el;
+                    el.classList.add('selected');
+                    msgEl.innerText = 'Đã chọn: ' + item.name + ' - Hãy nhấp vào thùng rác bên dưới!';
+                    msgEl.className = 'h-8 mb-6 font-bold text-lg text-teal-200';
+                });
+
+                container.appendChild(el);
+            });
+        }
+
+        // Bin click logic
+        bins.forEach(bin => {
+            bin.addEventListener('click', () => {
+                if (!selectedElement) {
+                    msgEl.innerText = 'Hãy chọn một món rác ở trên trước!';
+                    msgEl.className = 'h-8 mb-6 font-bold text-lg text-yellow-300';
+                    return;
+                }
+
+                const itemType = selectedElement.dataset.type;
+                const binType = bin.dataset.type;
+
+                if (itemType === binType) {
+                    // Correct
+                    score += 10;
+                    scoreEl.innerText = score;
+                    msgEl.innerText = 'Chính xác! +10 điểm';
+                    msgEl.className = 'h-8 mb-6 font-bold text-lg text-green-400';
+                    
+                    // Add cool animation to bin
+                    bin.style.transform = 'scale(1.1)';
+                    setTimeout(() => bin.style.transform = '', 200);
+
+                    // Remove item
+                    selectedElement.remove();
+                    selectedElement = null;
+
+                    // Check win
+                    if(container.children.length === 0) {
+                        msgEl.innerText = 'Chúc mừng! Bạn đã phân loại hoàn tất. Tổng điểm: ' + score;
+                    }
+
+                } else {
+                    // Incorrect
+                    score -= 5;
+                    scoreEl.innerText = score;
+                    msgEl.innerText = 'Sai rồi! Bị trừ 5 điểm. Hãy thử lại.';
+                    msgEl.className = 'h-8 mb-6 font-bold text-lg text-red-400';
+                    
+                    // Shake animation
+                    selectedElement.animate([
+                        { transform: 'translateX(0)' },
+                        { transform: 'translateX(-5px)' },
+                        { transform: 'translateX(5px)' },
+                        { transform: 'translateX(-5px)' },
+                        { transform: 'translateX(0)' }
+                    ], { duration: 300 });
+                }
+            });
+        });
+
+        resetBtn.addEventListener('click', initGame);
+
+        // Start game on load
+        initGame();
+
+    </script>
+</body>
+</html>
+
+```
+  </div>
+                <div>
+                    <div class="text-4xl font-sans font-bold mb-2 counter" data-target="12">0</div>
+                    <div class="text-teal-100">Điểm thu gom</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Thực trạng & Hậu quả -->
+    <section id="thuc-trang" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-sm font-bold text-teal-600 tracking-widest uppercase mb-2">Vấn Đề Đang Gặp Phải</h2>
+                <h3 class="text-3xl md:text-4xl font-sans font-bold text-gray-900">Thực Trạng Rác Thải Thời Trang Y Tế</h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Rác thải card 1 -->
+                <div class="bg-teal-50 rounded-2xl p-8 border border-teal-100 hover:shadow-lg transition">
+                    <div class="w-14 h-14 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center text-2xl mb-6">
+                        <i class="fa-solid fa-shirt"></i>
+                    </div>
+                    <h4 class="text-xl font-sans font-bold text-gray-900 mb-3">Đồng phục & Áo Blouse</h4>
+                    <p class="text-gray-600">Thay đổi thường xuyên theo quy định trường/viện hoặc khi cũ rách, dẫn đến lượng lớn áo quần bị vứt bỏ không thương tiếc.</p>
+                </div>
+                <!-- Rác thải card 2 -->
+                <div class="bg-teal-50 rounded-2xl p-8 border border-teal-100 hover:shadow-lg transition">
+                    <div class="w-14 h-14 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center text-2xl mb-6">
+                        <i class="fa-solid fa-mask"></i>
+                    </div>
+                    <h4 class="text-xl font-sans font-bold text-gray-900 mb-3">Khẩu trang vải & Mũ y tế</h4>
+                    <p class="text-gray-600">Đồ dùng vải cá nhân không được phân loại tái chế đúng cách mà thường bị ném chung với rác thải sinh hoạt.</p>
+                </div>
+                <!-- Nguyên nhân -->
+                <div class="bg-teal-50 rounded-2xl p-8 border border-teal-100 hover:shadow-lg transition">
+                    <div class="w-14 h-14 bg-red-100 text-red-500 rounded-full flex items-center justify-center text-2xl mb-6">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <h4 class="text-xl font-sans font-bold text-gray-900 mb-3">Nguyên nhân chính</h4>
+                    <ul class="text-gray-600 space-y-2">
+                        <li><i class="fa-solid fa-xmark text-red-400 mr-2"></i> Chưa có chương trình tái chế.</li>
+                        <li><i class="fa-solid fa-xmark text-red-400 mr-2"></i> Ý thức tiết kiệm chưa cao.</li>
+                        <li><i class="fa-solid fa-xmark text-red-400 mr-2"></i> Xu hướng đổi mẫu mã đồng phục.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Hậu quả -->
+            <div class="mt-20 bg-gray-900 rounded-3xl p-8 md:p-12 text-white relative overflow-hidden">
+                <div class="absolute top-0 right-0 opacity-10">
+                    <i class="fa-solid fa-earth-americas text-[300px]"></i>
+                </div>
+                <div class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h3 class="text-3xl font-sans font-bold mb-6 text-red-400">Hậu Quả Khôn Lường</h3>
+                        <p class="text-gray-300 mb-6 text-lg">Nếu không hành động kịp thời, lượng rác thải dệt may từ ngành y tế sẽ để lại những hậu quả nghiêm trọng:</p>
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <i class="fa-solid fa-droplet text-blue-400 mt-1 mr-4"></i>
+                                <span><strong>Ô nhiễm đất và nước:</strong> Các hóa chất nhuộm và sợi vi nhựa phân hủy vào môi trường.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa-solid fa-money-bill-wave text-green-400 mt-1 mr-4"></i>
+                                <span><strong>Tốn chi phí:</strong> Gánh nặng chi phí xử lý rác thải y tế và rác thải rắn khổng lồ.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa-solid fa-industry text-gray-400 mt-1 mr-4"></i>
+                                <span><strong>Lãng phí tài nguyên:</strong> Nước và năng lượng sản xuất vải bị lãng phí vô ích.</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="hidden md:block">
+                        <!-- Placeholder for impact image -->
+                        <div class="bg-gray-800 rounded-2xl p-6 border border-gray-700 h-full flex flex-col justify-center items-center">
+                             <div class="text-center">
+                                <i class="fa-solid fa-trash-can-arrow-up text-6xl text-red-400 mb-4"></i>
+                                <h4 class="text-xl font-bold">1 Tấn vải y tế thải ra</h4>
+                                <p class="text-sm text-gray-400 mt-2">= Tiêu tốn hàng ngàn lít nước sạch</p>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>   <!-- Giải Pháp -->
+    <section id="giai-phap" class="py-20 bg-teal-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-sm font-bold text-teal-600 tracking-widest uppercase mb-2">Hành Động Của Chúng Ta</h2>
+                <h3 class="text-3xl md:text-4xl font-sans font-bold text-gray-900">Giải Pháp Hướng Tới Y Tế Xanh</h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white p-8 rounded-2xl shadow-sm hover:shadow-md transition text-center border-b-4 border-green-500">
+                    <div class="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-2xl mx-auto mb-6">
+                        <i class="fa-solid fa-box-open"></i>
+                    </div>
+                    <h4 class="text-lg font-sans font-bold mb-3">Thu gom tái chế</h4>
+                    <p class="text-gray-600 text-sm">Thiết lập điểm thu gom đồng phục cũ tại các trường đại học và bệnh viện.</p>
+                </div>
+                
+                <div class="bg-white p-8 rounded-2xl shadow-sm hover:shadow-md transition text-center border-b-4 border-teal-500">
+                    <div class="w-16 h-16 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center text-2xl mx-auto mb-6">
+                        <i class="fa-solid fa-right-left"></i>
+                    </div>
+                    <h4 class="text-lg font-sans font-bold mb-3">Đổi cũ lấy mới</h4>
+                    <p class="text-gray-600 text-sm">Chương trình khuyến mãi đổi đồng phục cũ lấy áo mới với giá ưu đãi.</p>
+                </div>
+
+                <div class="bg-white p-8 rounded-2xl shadow-sm hover:shadow-md transition text-center border-b-4 border-blue-500">
+                    <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-2xl mx-auto mb-6">
+                        <i class="fa-solid fa-bullhorn"></i>
+                    </div>
+                    <h4 class="text-lg font-sans font-bold mb-3">Tuyên truyền</h4>
+                    <p class="text-gray-600 text-sm">Giáo dục sinh viên điều dưỡng về thời trang bền vững và cách bảo quản.</p>
+                </div>
+
+                <div class="bg-white p-8 rounded-2xl shadow-sm hover:shadow-md transition text-center border-b-4 border-emerald-500">
+                    <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-2xl mx-auto mb-6">
+                        <i class="fa-solid fa-seedling"></i>
+                    </div>
+                    <h4 class="text-lg font-sans font-bold mb-3">Vật liệu sinh thái</h4>
+                    <p class="text-gray-600 text-sm">Nghiên cứu thiết kế đồng phục từ sợi tái chế, thân thiện với môi trường.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quyên góp & Bản đồ -->
+    <section id="quyen-gop" class="py-20 bg-white border-t border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
+                <!-- Form -->
+                <div>
+                    <h3 class="text-3xl font-sans font-bold text-gray-900 mb-6">Tham Gia Quyên Góp Đồng Phục Cũ</h3>
+                    <p class="text-gray-600 mb-8">Hãy điền thông tin bên dưới để chúng tôi có thể liên hệ và hướng dẫn bạn cách quyên góp những bộ đồng phục y tế đã qua sử dụng một cách nhanh chóng nhất.</p>
+                    
+                    <form id="donation-form" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Họ và tên</label>
+                                <input type="text" required class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition" placeholder="Nhập tên của bạn">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Số điện thoại</label>
+                                <input type="tel" required class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition" placeholder="0901234567">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Đơn vị / Trường học / Bệnh viện</label>
+                            <input type="text" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition" placeholder="VD: ĐH Y Dược...">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Loại vật dụng quyên góp</label>
+                            <select class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition">
+                                <option>Đồng phục điều dưỡng</option>
+                                <option>Áo Blouse</option>
+                                <option>Khẩu trang vải / Mũ y tế</option>
+                                <option>Nhiều loại tổng hợp</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="w-full bg-teal-600 text-white font-sans font-bold py-4 rounded-lg hover:bg-teal-700 transition shadow-lg shadow-teal-500/30">
+                            Gửi Đăng Ký
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Bản đồ -->
+                <div class="flex flex-col h-full">
+                    <h3 class="text-3xl font-sans font-bold text-gray-900 mb-6">Bản Đồ Điểm Thu Gom</h3>
+                    <p class="text-gray-600 mb-8">Tìm điểm thu gom gần bạn nhất (Minh họa).</p>
+                    <div class="flex-grow bg-gray-100 rounded-2xl overflow-hidden border border-gray-200 relative min-h-[300px]">
+                        <!-- Giả lập giao diện bản đồ -->
+                        <div class="absolute inset-0 flex items-center justify-center bg-teal-50 opacity-80" style="background-image: radial-gradient(#0d9488 1px, transparent 1px); background-size: 20px 20px;">
+                            <div class="text-center">
+                                <i class="fa-solid fa-map-location-dot text-6xl text-teal-400 mb-4"></i>
+                                <p class="text-gray-600 font-medium px-4"></p>
+                            </div>
+                        </div>
+                        <!-- Điểm marker giả lập -->
+                        <div class="absolute top-1/4 left-1/4 text-red-500 text-2xl animate-bounce"><i class="fa-solid fa-location-dot"></i></div>
+                        <div class="absolute top-1/2 left-2/3 text-red-500 text-2xl animate-bounce" style="animation-delay: 0.5s"><i class="fa-solid fa-location-dot"></i></div>
+                        <div class="absolute bottom-1/3 left-1/2 text-red-500 text-2xl animate-bounce" style="animation-delay: 0.2s"><i class="fa-solid fa-location-dot"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>  <!-- Trò Chơi (Mini-game) -->
+    <section id="tro-choi" class="py-20 bg-teal-900 text-white relative overflow-hidden">
+        <!-- Background decoration -->
+        <div class="absolute inset-0 opacity-5">
+            <div class="w-full h-full" style="background-image: url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'1\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
+        </div>
+
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+            <h2 class="text-sm font-bold text-teal-300 tracking-widest uppercase mb-2">Trò Chơi Tương Tác</h2>
+            <h3 class="text-3xl md:text-5xl font-sans font-bold mb-4">Phân Loại Rác Thải Y Tế</h3>
+            <p class="text-teal-100 mb-8 max-w-2xl mx-auto">Kiểm tra kiến thức của bạn! Nhấp chọn một món đồ, sau đó nhấp vào thùng rác phù hợp. Phân loại đúng để ghi điểm.</p>
+            
+            <div class="flex justify-between items-center mb-6 bg-teal-800 rounded-full px-6 py-3 border border-teal-700">
+                <div class="text-xl font-bold font-sans">Điểm: <span id="game-score" class="text-green-400">0</span></div>
+                <button id="reset-game" class="text-sm bg-teal-700 hover:bg-teal-600 px-4 py-2 rounded-full transition"><i class="fa-solid fa-rotate-right mr-1"></i> Chơi lại</button>
+            </div>
+
+            <!-- Game Area -->
+            <div class="bg-white/10 rounded-3xl p-6 md:p-10 border border-white/20 backdrop-blur-sm">
+                <!-- Items to sort -->
+                <div id="items-container" class="flex flex-wrap justify-center gap-4 mb-16 min-h-[100px]">
+                    <!-- Items generated by JS -->
+                </div>
+
+                <!-- Game Feedback Message -->
+                <div id="game-message" class="h-8 mb-6 font-bold text-lg"></div>
+
+                <!-- Bins -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Thùng Tái Chế -->
+                    <div class="bin bg-green-500 rounded-2xl p-6 text-center shadow-lg border-b-8 border-green-700" data-type="recycle">
+                        <div class="bg-white/20 w-20 h-20 mx-auto rounded-full flex items-center justify-center mb-4">
+                            <i class="fa-solid fa-recycle text-4xl text-white"></i>
+                        </div>
+                        <h4 class="font-sans font-bold text-xl uppercase tracking-wider">Tái Chế</h4>
+                        <p class="text-green-100 text-sm mt-2">Vải, nhựa sạch...</p>
+                    </div>
+
+                    <!-- Thùng Rác Y Tế -->
+                    <div class="bin bg-yellow-500 rounded-2xl p-6 text-center shadow-lg border-b-8 border-yellow-700" data-type="medical">
+                        <div class="bg-white/20 w-20 h-20 mx-auto rounded-full flex items-center justify-center mb-4">
+                            <i class="fa-solid fa-biohazard text-4xl text-white"></i>
+                        </div>
+                        <h4 class="font-sans font-bold text-xl uppercase tracking-wider text-yellow-900">Rác Y Tế</h4>
+                        <p class="text-yellow-900/80 text-sm mt-2">Găng tay, đồ dính máu...</p>
+                    </div>
+
+                    <!-- Thùng Sinh Hoạt -->
+                    <div class="bin bg-gray-600 rounded-2xl p-6 text-center shadow-lg border-b-8 border-gray-800" data-type="general">
+                        <div class="bg-white/20 w-20 h-20 mx-auto rounded-full flex items-center justify-center mb-4">
+                            <i class="fa-solid fa-trash text-4xl text-white"></i>
+                        </div>
+                        <h4 class="font-sans font-bold text-xl uppercase tracking-wider">Sinh Hoạt</h4>
+                        <p class="text-gray-300 text-sm mt-2">Vỏ hộp, nilon...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer / Kết luận -->
+    <footer class="bg-teal-950 text-teal-200 py-12 border-t border-teal-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center mb-4">
+                        <i class="fa-solid fa-leaf text-green-500 text-2xl mr-2"></i>
+                        <span class="font-sans font-bold text-2xl text-white tracking-tight">Eco<span class="text-green-500">Nursing</span></span>
+                    </div>
+                    <p class="text-sm leading-relaxed">Rác thải thời trang trong ngành điều dưỡng là vấn đề cần được quan tâm. Mỗi sinh viên và nhân viên y tế có thể góp phần giảm ô nhiễm bằng việc tái sử dụng và tái chế đồng phục. Hãy chung tay xây dựng môi trường y tế xanh, sạch và bền vững.</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4 font-sans uppercase">Liên kết nhanh</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#tong-quan" class="hover:text-white transition">Tổng Quan Dự Án</a></li>
+                        <li><a href="#thuc-trang" class="hover:text-white transition">Thực Trạng</a></li>
+                        <li><a href="#giai-phap" class="hover:text-white transition">Giải Pháp</a></li>
+                        <li><a href="#quyen-gop" class="hover:text-white transition">Điểm Thu Gom</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4 font-sans uppercase">Chia sẻ mẹo</h4>
+                    <p class="text-sm mb-4">Bạn có mẹo tái sử dụng áo blouse hay đồng phục cũ? Hãy gửi cho chúng tôi.</p>
+                    <div class="flex">
+                        <input type="email" placeholder="Email của bạn..." class="px-4 py-2 rounded-l-lg w-full text-gray-900 outline-none">
+                        <button class="bg-green-600 text-white px-4 py-2 rounded-r-lg hover:bg-green-500 transition"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-teal-900 pt-8 text-center text-sm">
+                <p>&copy; 2026 Dự án Giảm thiểu Rác thải Thời trang Điều dưỡng. Vì một môi trường Y tế Xanh.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="modal flex items-center justify-center">
+        <div class="bg-white rounded-2xl p-8 max-w-sm w-full mx-4 text-center shadow-2xl transform transition-all">
+            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 text-green-500 text-3xl">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <h3 class="text-2xl font-sans font-bold text-gray-900 mb-2">Đăng Ký Thành Công!</h3>
+            <p class="text-gray-600 mb-6">Cảm ơn bạn đã chung tay bảo vệ môi trường. Chúng tôi sẽ sớm liên hệ với bạn.</p>
+            <button id="close-modal" class="w-full bg-teal-600 text-white font-bold py-3 rounded-lg hover:bg-teal-700 transition">Đóng</button>
+        </div>
+    </div>   <!-- JavaScript -->
+    <script>
+        // --- Mobile Menu Toggle ---
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+        });
+
+        // --- Number Counter Animation ---
+        const counters = document.querySelectorAll('.counter');
+        const speed = 200; // The lower the slower
+
+        const startCounters = () => {
+            counters.forEach(counter => {
+                const updateCount = () => {
+                    const target = +counter.getAttribute('data-target');
+                    const count = +counter.innerText;
+                    const inc = target / speed;
+
+                    if (count < target) {
+                        counter.innerText = Math.ceil(count + inc);
+                        setTimeout(updateCount, 15);
+                    } else {
+                        counter.innerText = target;
+                    }
+                };
+                updateCount();
+            });
+        }
+
+        // Trigger counter when scrolling to it
+        let started = false;
+        window.addEventListener('scroll', () => {
+            const statsSection = document.querySelector('.bg-teal-600');
+            if(statsSection) {
+                const position = statsSection.getBoundingClientRect().top;
+                const screenPosition = window.innerHeight;
+                if(position < screenPosition && !started) {
+                    startCounters();
+                    started = true;
+                }
+            }
+        });
+
+        // --- Form Submission & Modal ---
+        const form = document.getElementById('donation-form');
+        const modal = document.getElementById('success-modal');
+        const closeModal = document.getElementById('close-modal');
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            modal.style.display = 'flex';
+            form.reset();
+        });
+
+        closeModal.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+
+        // --- Game Logic ---
+        const itemsData = [
+            { id: 1, name: 'Đồng phục cũ', type: 'recycle', icon: 'fa-shirt', color: 'text-teal-600' },
+            { id: 2, name: 'Khẩu trang vải', type: 'recycle', icon: 'fa-mask', color: 'text-blue-500' },
+            { id: 3, name: 'Găng tay cao su', type: 'medical', icon: 'fa-hand-dots', color: 'text-yellow-600' },
+            { id: 4, name: 'Chai nhựa', type: 'recycle', icon: 'fa-bottle-water', color: 'text-blue-400' },
+            { id: 5, name: 'Bông băng dính máu', type: 'medical', icon: 'fa-band-aid', color: 'text-red-500' },
+            { id: 6, name: 'Hộp cơm nhựa', type: 'general', icon: 'fa-box', color: 'text-gray-600' }
+        ];
+
+        let gameItems = [];
+        let score = 0;
+        let selectedElement = null;
+
+        const container = document.getElementById('items-container');
+        const scoreEl = document.getElementById('game-score');
+        const msgEl = document.getElementById('game-message');
+        const bins = document.querySelectorAll('.bin');
+        const resetBtn = document.getElementById('reset-game');
+
+        function initGame() {
+            container.innerHTML = '';
+            score = 0;
+            scoreEl.innerText = score;
+            msgEl.innerText = '';
+            msgEl.className = 'h-8 mb-6 font-bold text-lg';
+            selectedElement = null;
+
+            // Clone and shuffle items
+            gameItems = [...itemsData].sort(() => Math.random() - 0.5);
+
+            gameItems.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'game-item bg-white text-gray-800 p-3 rounded-lg shadow flex flex-col items-center justify-center w-28 h-28 border-2 border-transparent select-none';
+                el.dataset.id = item.id;
+                el.dataset.type = item.type;
+                el.innerHTML = `
+                    <i class="fa-solid ${item.icon} text-3xl ${item.color} mb-2"></i>
+                    <span class="text-xs font-bold text-center leading-tight">${item.name}</span>
+                `;
+                
+                // Click to select logic (Mobile & Desktop friendly)
+                el.addEventListener('click', () => {
+                    // Deselect previous
+                    if (selectedElement) {
+                        selectedElement.classList.remove('selected');
+                    }
+                    selectedElement = el;
+                    el.classList.add('selected');
+                    msgEl.innerText = 'Đã chọn: ' + item.name + ' - Hãy nhấp vào thùng rác bên dưới!';
+                    msgEl.className = 'h-8 mb-6 font-bold text-lg text-teal-200';
+                });
+
+                container.appendChild(el);
+            });
+        }
+
+        // Bin click logic
+        bins.forEach(bin => {
+            bin.addEventListener('click', () => {
+                if (!selectedElement) {
+                    msgEl.innerText = 'Hãy chọn một món rác ở trên trước!';
+                    msgEl.className = 'h-8 mb-6 font-bold text-lg text-yellow-300';
+                    return;
+                }
+
+                const itemType = selectedElement.dataset.type;
+                const binType = bin.dataset.type;
+
+                if (itemType === binType) {
+                    // Correct
+                    score += 10;
+                    scoreEl.innerText = score;
+                    msgEl.innerText = 'Chính xác! +10 điểm';
+                    msgEl.className = 'h-8 mb-6 font-bold text-lg text-green-400';
+                    
+                    // Add cool animation to bin
+                    bin.style.transform = 'scale(1.1)';
+                    setTimeout(() => bin.style.transform = '', 200);
+
+                    // Remove item
+                    selectedElement.remove();
+                    selectedElement = null;
+
+                    // Check win
+                    if(container.children.length === 0) {
+                        msgEl.innerText = 'Chúc mừng! Bạn đã phân loại hoàn tất. Tổng điểm: ' + score;
+                    }
+
+                } else {
+                    // Incorrect
+                    score -= 5;
+                    scoreEl.innerText = score;
+                    msgEl.innerText = 'Sai rồi! Bị trừ 5 điểm. Hãy thử lại.';
+                    msgEl.className = 'h-8 mb-6 font-bold text-lg text-red-400';
+                    
+                    // Shake animation
+                    selectedElement.animate([
+                        { transform: 'translateX(0)' },
+                        { transform: 'translateX(-5px)' },
+                        { transform: 'translateX(5px)' },
+                        { transform: 'translateX(-5px)' },
+                        { transform: 'translateX(0)' }
+                    ], { duration: 300 });
+                }
+            });
+        });
+
+        resetBtn.addEventListener('click', initGame);
+
+        // Start game on load
+        initGame();
+
+    </script>
+</body>
+</html>
